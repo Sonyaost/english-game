@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Level B1 Games</title>
+    <style>
+        /* Стили берем те же самые, что и на главной, чтобы дизайн был единым */
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f7f6; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; }
+        header { width: 100%; background: linear-gradient(135deg, #30cfd0 0%, #330867 100%); color: white; text-align: center; padding: 30px 20px; }
+        header h1 { margin: 0; font-size: 2em; }
+        .container { max-width: 1000px; width: 90%; margin: 40px auto; }
+        .back-btn { display: inline-block; margin-bottom: 20px; padding: 10px 20px; background: #fff; color: #330867; text-decoration: none; border-radius: 8px; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: 0.3s; }
+        .back-btn:hover { transform: translateX(-5px); }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        
+        /* Карточки игр (более сдержанные цвета) */
+        .game-card {
+            background: white; border-radius: 12px; padding: 25px; text-align: center;
+            text-decoration: none; color: #333; box-shadow: 0 8px 16px rgba(0,0,0,0.08);
+            transition: 0.3s; border-left: 5px solid #30cfd0;
+        }
+        .game-card:hover { transform: translateY(-5px); box-shadow: 0 12px 24px rgba(0,0,0,0.12); }
+        .game-card h3 { margin: 0 0 10px; color: #330867; }
+        .game-card p { margin: 0; color: #666; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>B1: Intermediate Games</h1>
+    </header>
+
+    <div class="container">
+        <!-- Кнопка возврата на главную -->
+        <a href="../index.html" class="back-btn">← Back to Levels</a>
+        
+        <div class="grid">
+            <!-- Пример карточки игры 1 -->
+            <a href="game1/index.html" class="game-card">
+                <h3>🧩 Past Simple vs Present Perfect</h3>
+                <p>Practice the difference between these tenses.</p>
+            </a>
+            
+            <!-- Пример карточки игры 2 -->
+            <a href="game2/index.html" class="game-card">
+                <h3>✈️ Travel Vocabulary</h3>
+                <p>Learn words for airports, hotels, and flights.</p>
+            </a>
+
+            <!-- Пример карточки игры 3 (ссылка на внешний сайт) -->
+            <a href="https://wordwall.net/your-game-link" target="_blank" class="game-card">
+                <h3>🎯 Conditionals Quiz</h3>
+                <p>Test your knowledge of 1st and 2nd conditionals.</p>
+            </a>
+        </div>
+    </div>
+
+</body>
+</html>
