@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Level A2 Games</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Шапка в цветах уровня A2 (розово-жёлтый градиент) */
+        header {
+            width: 100%;
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        header h1 {
+            margin: 0;
+            font-size: 2.2em;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        header p {
+            margin: 8px 0 0;
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 90%;
+            margin: 40px auto;
+        }
+
+        /* Кнопка "Назад" */
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 25px;
+            padding: 10px 20px;
+            background: #fff;
+            color: #fa709a;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: 0.3s;
+            border: 2px solid #fa709a;
+        }
+        .back-btn:hover {
+            transform: translateX(-5px);
+            background: #fa709a;
+            color: white;
+        }
+
+        /* Сетка карточек с играми */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .game-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            text-decoration: none;
+            color: #333;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.08);
+            transition: 0.3s;
+            border-left: 5px solid #fa709a;
+        }
+        .game-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+        }
+        .game-card h3 {
+            margin: 0 0 10px;
+            color: #d94871;
+            font-size: 1.2em;
+        }
+        .game-card p {
+            margin: 0;
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        @media (max-width: 600px) {
+            header h1 { font-size: 1.6em; }
+            .grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🌸 A2: Elementary</h1>
+        <p>Games to practice basic grammar and everyday vocabulary</p>
+    </header>
+
+    <div class="container">
+        <!-- Кнопка возврата на главную -->
+        <a href="../index.html" class="back-btn">← Back to Levels</a>
+
+        <div class="grid">
+            <!-- Игра 1 -->
+            <a href="game1/index.html" class="game-card">
+                <h3>🎮 Present Continuous</h3>
+                <p>What are you doing right now? Practice -ing forms.</p>
+            </a>
+
+            <!-- Игра 2 -->
+            <a href="game2/index.html" class="game-card">
+                <h3>🏠 There is / There are</h3>
+                <p>Describe your room using "there is" and "there are".</p>
+            </a>
+
+            <!-- Игра 3 -->
+            <a href="game3/index.html" class="game-card">
+                <h3>🍕 Food & Drinks</h3>
+                <p>Learn vocabulary about food, meals and restaurants.</p>
+            </a>
+
+            <!-- Игра 4 (пример со ссылкой на внешний сервис) -->
+            <a href="https://wordwall.net/ru/resource/ваша-ссылка" target="_blank" class="game-card">
+                <h3>👨‍👩‍👧 Family Members</h3>
+                <p>Match family words with their names.</p>
+            </a>
+        </div>
+    </div>
+
+</body>
+</html>
