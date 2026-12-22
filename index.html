@@ -56,35 +56,334 @@ nav a:last-child{grid-column:span 2;width:50%;justify-self:center}
 </section>
 </main>
 <script>
-const catalog=document.querySelector('#catalog');
-const heading=document.querySelector('#heading');
-const list=document.querySelector('#list');
-const folders=[...document.querySelectorAll('nav a')];
-function showGames(){
-  const level=location.hash.slice(1);
-  folders.forEach(a=>a.toggleAttribute('aria-current',a.hash===location.hash));
-  catalog.hidden=level!=='all' && !folders.some(a=>a.hash===location.hash);
-  if(catalog.hidden){ window.scrollTo(0,0); return; }
-  heading.textContent=level==='all'?'All games':level+' games';
-  list.replaceChildren();
-  for(const game of games){
-    if(level!=='all' && level!==game.level) continue;
-    const link=document.createElement('a');
-    link.href=game.url;
-    link.textContent=game.title;
-    const tag=document.createElement('span');
-    tag.textContent=game.level+' ↗';
-    link.append(tag);
-    list.append(link);
+
+// Настройки репозитория
+const githubUser = "Sonyaost";
+const repository = "english-game";
+const branch = "main";
+
+const apiUrl =
+  `https://api.github.com/repos/${githubUser}/${repository}/git/trees/${branch}?recursive=1`;
+
+// Элементы страницы
+const catalog = document.querySelector("#catalog");
+const heading = document.querySelector("#heading");
+const list = document.querySelector("#list");
+const folders = [...document.querySelectorAll("nav a")];
+
+// Список игр
+let allGames = [];
+
+// Стили счётчиков игр
+const extraStyles = document.createElement("style");
+
+extraStyles.textContent = `
+  .game-count {
+    display: block;
+    margin-top: 8px;
+    font-family: Georgia, serif;
+    font-size: 17px;
+    font-style: italic;
+    color: #806352;
+    text-align: center;
   }
-  if(!list.children.length) list.textContent='Games coming soon ♡';
-  heading.focus({preventScroll:true});
-  catalog.scrollIntoView({block:'start'});
-}
-window.addEventListener('hashchange',showGames);
-document.querySelectorAll('a[href^="#"]').forEach(a=>a.onclick=e=>{
-  if(location.hash===a.hash){e.preventDefault();showGames()}
+
+  #loading-status {
+    margin-top: 25px;
+    text-align: center;
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 17px;
+    color: #806352;
+  }
+
+  #list a {
+    transition: all 0.3s ease;
+    overflow-wrap: anywhere;
+  }
+
+  #list a:hover {
+    transform: translateX(7px);
+    color: #a64b4b;
+    text-decoration: none;
+  }
+
+  #catalog {
+    animation: fadeIn 0.5s ease;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(15px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (max-width: 700px) {
+    .game-count {
+      font-size: 15px;
+      margin-bottom: 15px;
+    }
+  }
+`;
+
+document.head.appendChild(extraStyles);
+
+// Создание строки загрузки
+const loadingStatus =
+  document.querySelector("#status") ||
+  document.createElement("div");
+
+loadingStatus.id = "loading-status";
+
+document.querySelector("nav").after(loadingStatus);
+
+// Добавление счётчиков под папками
+folders.forEach(folder => {
+  const counter =
+    folder.querySelector("small") ||
+    document.createElement("small");
+
+  counter.className = "game-count";
+  counter.textContent = "...";
+
+  folder.appendChild(counter);
 });
-window.addEventListener('load',showGames);
+
+// Обновление количества игр
+function updateCounters() {
+  folders.forEach(folder => {
+    const level = folder.hash.substring(1);
+
+    const count = allGames.filter(
+      game => game.level === level
+    ).length;
+
+    const counter = folder.querySelector(".game-count");
+
+    counter.textContent =
+      count === 1 ? "1 game" : `${count} games`;
+  });
+}
+
+// Автоматическая загрузка игр из GitHub
+async function loadGames() {
+  loadingStatus.textContent = "Loading games...";
+
+  try {
+    const response = await fetch(apiUrl, {
+      cache: "no-cache"
+    });
+
+    if (!response.ok) {
+      throw new Error("GitHub API error");
+    }
+
+    const data = await response.json();
+
+    if (data.truncated || !Array.isArray(data.tree)) {
+      throw new Error("Incomplete game list");
+    }
+
+    allGames = [];
+
+    data.tree.forEach(file => {
+      // Проверяем только HTML-файлы
+      const match = file.path.match(
+        /^games\/(A1|A2|B1|B2|C1)\/([^/]+)\.html?$/i
+      );
+
+      if (file.type !== "blob" || !match) {
+        return;
+      }
+
+      const level = match[1].toUpperCase();
+
+      // Красивое название игры
+      const title = match[2]
+        .replace(/[-_]+/g, " ")
+        .trim();
+
+      // Ссылка на игру
+      const url = file.path
+        .split("/")
+        .map(encodeURIComponent)
+        .join("/");
+
+      allGames.push({
+        level: level,
+        title: title,
+        url: url
+      });
+    });
+
+    // Сортировка по уровням и алфавиту
+    allGames.sort((a, b) => {
+      return (
+        a.level.localeCompare(b.level) ||
+        a.title.localeCompare(b.title, "en", {
+          numeric: true
+        })
+      );
+    });
+
+    // Сохранение списка игр
+    try {
+      localStorage.setItem(
+        "engnotes-games",
+        JSON.stringify(allGames)
+      );
+    } catch (error) {
+      console.log("Storage unavailable");
+    }
+
+    loadingStatus.textContent = "";
+
+  } catch (error) {
+    console.error(error);
+
+    // Используем сохранённый список при ошибке
+    try {
+      const savedGames = JSON.parse(
+        localStorage.getItem("engnotes-games")
+      );
+
+      if (Array.isArray(savedGames)) {
+        allGames = savedGames;
+      }
+    } catch (error) {
+      console.log("No saved games");
+    }
+
+    loadingStatus.textContent =
+      "Couldn't update the games. ";
+
+    const retry = document.createElement("button");
+
+    retry.textContent = "Try again";
+
+    retry.style.cssText = `
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #806352;
+      font: italic 17px Georgia;
+      text-decoration: underline;
+    `;
+
+    retry.onclick = loadGames;
+
+    loadingStatus.appendChild(retry);
+  }
+
+  updateCounters();
+  showGames();
+}
+
+// Открытие папки с играми
+function showGames() {
+  const level = window.location.hash.substring(1);
+
+  const availableLevels = [
+    "A1", "A2", "B1", "B2", "C1"
+  ];
+
+  folders.forEach(folder => {
+    if (folder.hash === window.location.hash) {
+      folder.setAttribute("aria-current", "true");
+    } else {
+      folder.removeAttribute("aria-current");
+    }
+  });
+
+  // Возвращение на главную страницу
+  if (
+    level !== "all" &&
+    !availableLevels.includes(level)
+  ) {
+    catalog.hidden = true;
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+
+    return;
+  }
+
+  catalog.hidden = false;
+
+  // Заголовок раздела
+  heading.textContent =
+    level === "all"
+      ? "All games"
+      : `${level} games`;
+
+  list.replaceChildren();
+
+  // Фильтрация игр
+  const filteredGames = allGames.filter(
+    game => level === "all" || game.level === level
+  );
+
+  // Если папка пока пустая
+  if (filteredGames.length === 0) {
+    const message = document.createElement("p");
+
+    message.textContent = "Games coming soon ♡";
+
+    message.style.cssText = `
+      font-family: Georgia, serif;
+      font-style: italic;
+      color: #987b69;
+      padding: 25px;
+    `;
+
+    list.appendChild(message);
+  }
+
+  // Создание списка игр
+  filteredGames.forEach(game => {
+    const link = document.createElement("a");
+
+    link.href = game.url;
+    link.textContent = game.title;
+
+    const tag = document.createElement("span");
+
+    tag.textContent = `${game.level} ↗`;
+
+    link.appendChild(tag);
+    list.appendChild(link);
+  });
+
+  // Плавная прокрутка к играм
+  catalog.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+// Переход между уровнями
+window.addEventListener("hashchange", showGames);
+
+// Повторное нажатие на выбранную папку
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+  link.addEventListener("click", event => {
+    if (window.location.hash === link.hash) {
+      event.preventDefault();
+      showGames();
+    }
+  });
+});
+
+// Запуск сайта
+loadGames();
+
 </script>
 </html>
